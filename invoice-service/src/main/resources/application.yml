@@ -1,0 +1,147 @@
+server:
+  port: 8260
+  hostname:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+
+management:
+  endpoints:
+    web:
+      base-path: /management
+      exposure:
+        include: ["configprops", "env", "health", "info", "threaddump", "logfile" ]
+  endpoint:
+    health:
+      show-details: when_authorized
+  info:
+    git:
+      mode: full
+  health:
+    mail:
+      enabled: false # When using the MailService, configure an SMTP server and set this to true
+  metrics:
+    enabled: false # http://micrometer.io/ is disabled by default, as we use http://metrics.dropwizard.io/ instead
+
+spring:
+  application:
+    name: invoices-service-v2
+    version: 2.1.22
+  profiles:
+    active: dev
+  jackson:
+    serialization:
+      WRITE_DATES_AS_TIMESTAMPS: false
+    parser:
+      STRICT_DUPLICATE_DETECTION: true
+  kafka:
+    bootstrap-servers: 10.0.10.40:31181
+    security:
+      protocol:
+    ssl:
+      trust-store-location:
+      trust-store-password:
+      key-store-location:
+      key-store-password:
+#  jpa:
+#    open-in-view: false
+#    hibernate:
+#      ddl-auto: none
+#      naming:
+#        physical-strategy: org.springframework.boot.orm.jpa.hibernate.SpringPhysicalNamingStrategy
+#        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+#    properties:
+#      hibernate:
+#        jdbc:
+#          time_zone: GMT+7
+  servlet:
+    multipart:
+      max-file-size: 40MB
+      max-request-size: 40MB
+
+opes:
+  instance:
+    heartbeat: true
+    hostname:
+    kubepodname: ${POD_NAME:undefined}
+    kubepodip: ${POD_IP:undefined}
+    swagger:
+      pattern: /(api|mgr|uti)/.*
+  docUrl:
+    domain: ${OPES_URL_CERT:https://staging-url.opes.com.vn}
+  kafka:
+    consumerEnabled: true
+    producerEnabled: true
+    consumer:
+      topic-export-invoice: policy_export_invoice
+    producer:
+      invoice-event-sync: invoice-event-sync
+#      policy-new-topic: ${KAFKA_CONSUMER_POLICY_NEW_TOPIC:policy_new_issued}
+      #      policy-sync-up-topic: ${KAFKA_CONSUMER_POLICY_SYNC_UP_TOPIC:policy_sync_issued}
+#      fdc-data-booking-active: fdc_data_booking_active
+#      fdc-data-flight-active: fdc_data_flight_active
+
+vatinv:
+  vnptv2:
+    publish: https://baohiemopes-tt78admindemo.vnpt-invoice.com.vn/publishservice.asmx
+    business: https://baohiemopes-tt78admindemo.vnpt-invoice.com.vn/businessservice.asmx
+    portal: https://baohiemopes-tt78admindemo.vnpt-invoice.com.vn/portalservice.asmx
+    website: https://baohiemopes-tt78admindemo.vnpt-invoice.com.vn
+    admname: baohiemopesadmin
+    admpassword: 123456aA@
+    pattern: 1/001
+    serialPrefix: C
+    serialSuffix: TPS
+    servname: baohiemopesws
+    servpassword: 123456aA@
+
+alert:
+  emailService:
+    endpoint: ${ALERT_EMAILSERVICE_ENDPOINT:http://staging-alert.opes.vn}
+  sending-second-invoice:
+    enabled: false
+
+email:
+  default-to: huong.vu@opes.com.vn;hai.nguyen@opes.com.vn
+  cc: quanlyhopdong@opes.com.vn;huong.vu@opes.com.vn
+
+services:
+  policy:
+    host: https://staging-policies-service.opes.com.vn
+  customer:
+    host: https://staging-apimobile.opes.com.vn
+  odin:
+    host: https://staging-internal-u-odin.opes.vn
+  invoice_v1:
+    host: ${SERVICES_INVOICES_V1_HOST:https://staging-invoices-service.opes.com.vn}
+
+caches:
+  prefixName: ${CACHES_PREFIX_NAME:invoice-service-v2}
+  prefixVersion: ${CACHES_PREFIX_VERSION:v100.}
+
+doc-engine:
+  config:
+    cert:
+      tagCode: certinv
+      templateModifiedInv: ${DOC_ENGINE_CERT_MODIFIED_INV_TEMP:sme/invoices/OPES_Bien_ban_dieu_chinh_hoa_don_v32.docx}
+      templateCancelInv: ${DOC_ENGINE_CERT_CANCEL_INV_TEMP:sme/invoices/OPES_Bien_ban_thu_hoi_hoa_don_v32.docx}
+      showSignTime: false
+      priority: 0
+      certPrefix: INVOICE
+
+invoiceGovInform:
+  tnnt: CÔNG TY CỔ PHẦN BẢO HIỂM OPES
+  tcqt: Cục Thuế Thành Phố Hà Nội
+  dDanh: Ha Nội
+
+
+invoiceMinutes:
+  changedAttribute:
+    attributeName: Tên
+    attributeAddr: Địa chỉ
+    attributeProduct: Phí bảo hiểm
+    attributeTax: Mã số thuế
+
+job:
+  enabled: true

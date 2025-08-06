@@ -1,0 +1,82 @@
+server:
+  port: 8260
+  error:
+    include-stacktrace: never
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css, application/javascript, application/json
+
+
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: ${ORACLE_DB_URL:jdbc:oracle:thin:@10.0.10.148:1521:stagingopes}
+    username: ${ORACLE_DB_USERNAME:c##dbpolicies}
+    password: ${ORACLE_DB_PASSWORD:J1va18}
+    hikari:
+      auto-commit: false
+  jpa:
+    database-platform: org.hibernate.dialect.Oracle12cDialect
+    database: ORACLE
+    show-sql: true
+    default_entity_mode: dynamic-map
+    properties:
+      hibernate:
+        default_entity_mode: dynamic-map
+        generate_statistics: false
+        id:
+          new_generator_mappings: true
+        connection:
+          provider_disables_autocommit: true
+        cache:
+          use_second_level_cache: false
+          use_query_cache: false
+        temp:
+          use_jdbc_metadata_defaults: false
+  redis:
+#    host: 10.0.10.23
+    host: { SPRING_REDIS_HOST:localhost }
+    port: 6379
+    #use ${SPRING_REDIS_PASSWORD}
+  #    password: aBc@123
+  rabbitmq:
+    addresses: 10.0.10.51:5672
+    virtual-host: opes.staging
+    username: admin
+    password: RabbirDR20#$
+    channelCacheSize: 10
+    concurrentConsumers: 4
+    maxConcurrentConsumers: 8
+    listener:
+      type: simple
+
+  kafka:
+    bootstrap-servers: 10.0.10.40:31181
+    security:
+      protocol:
+    ssl:
+      trust-store-location:
+      trust-store-password:
+      key-store-location:
+      key-store-password:
+
+opes:
+  jobs:
+    enabled: true
+  kafka:
+    heartbeat: true
+    producer:
+      policy-sync-up: policy_sync_issued
+      policy-test-performance: opes_policy_test_performance
+
+vpbank:
+  key:
+    rb-privateKey: MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC4QqBvHNzVQCq6UJ2wEOkE0e/uzE9+rlagCoyFmvrXKS6ZeAcFfCdrE5NdytTtCDbtZkNe6s33wTG8c51zyr8dVLJz/C1Vg0tY3QfQ3xbQIRorVQAg1LJZBJeC6lJ5buIC4Lsj/kNnGcHZOrIopRtkAhtePGo3aa/kaqt6gQpZUFqqskJglVf5EmWlTlYV29TZIcNNf1aCvyVaAXByZ7qaH1kjEATLhqB0Jrg5bW7u/hgLLjHNGKKQxckoyLvSvH6p/Z2DkQ6q4vYICGzQxnwpF2voVTprqbB8RQuBOoxJgSD9+UbF03pBT5w6LHk7KydeEov5uHGH5b9JcQtkAroXAgMBAAECggEAQ82go8KHMKGwF2da31MZrABkvgbIqeEVV0cKdo+VBl/NGgQk8UvCZZCKhdUBjUecjrc2y1K0ABtDZglVQyq0MOLd1/hP5kuuCkErgxzUlDnaG1/n8CzUhBVAe5gmSTEYUd7IfnIt815zCrCipno7Hg34bDDnFQT7CJ6IA0hAuqRJcMwHWzx/cN0biGHps60SnbrFAbe7dj9a40ax+iY2i1NLuoT9LhU4uFUznYTyQXNzsSkFeJBP5M0ImdlXFTm7IDQnSyDdRL27M+xnZodIEdk4hniZH69+Zv10yywwuxBcFpWNQO9wc61OBm2JIki+nX/rSimxr7il/yll+URCgQKBgQC70ySAK4TlBM6mfz/jSvEcMc/vEHpXoM1DnP2cJOvmOEPHK4wouFroeznEgaoeK/45E9lfOqIwmhiFTEWEEKxx5PTdNYLW9rrLZQy2hApoGjcl+C0w+Zd3T/mXHdHWrvZAmB2B9iQpKEQoCZdNAgU21A/0sqxJnhvG0CLDGUHhMQKBgQD7JEQWHm8RMYfZwZPMMxZ5hrHOKURgxxROU6a9k6uiQu0d5oXbyZohjrWKV5TzMZfpyYzi3EjAdoSzFGnmoSV9Or60KyaLNVXQLR1OaG77tzjSkttQOc2gPjcIcdXg9vguaScumUjM1v+hqzdLj8rD7kbyCbkEnN3TBl59mGQ9xwKBgCm7GtQDV06PB98ETMySXQm3o4xpK9WGW7TXD53+sg7/l0eMTGLLux8GKeqYKJT1j1FdMKGw5FJKGoKbVKKoFbhkd2ciuYRLY2tHc1Cl+63vjSs5fcjw249dzIWf0XySeRIW+g9jAdvHH4WJw/0PIttwuG7Ut+TPZTqCCgcw+GsxAoGBAKPc2NP5zYxRXgt148KDvvFSMmeKw4PFwXkN2aiuVnmL43zz8XkjxH6Kx+bZGGXJgQ5YpKVNB+cULadO9X42vOhF0TJrST3hcflfxlRnjaqNtPSoP5LL9F/O2EeZRuz/F5XopFkiSL7mtWq99VlHHAzVRtMcBu18kLvk1vhp21X3AoGACJu+m6YZVBYlLNo2hKBTd9XaXcNxMRjPdPM0Ttnqp4842Qtn6ARuzkOKUrjPfd5kz4k6kWT/qqWqhKcngxpmMXVz8qB2sHmfTzKqQzyBlv3Vm8ceipJFR5c0J8aG8qCpjTpIlA9ZIEHMWidPuUjxdLu7Cuy4tXNwdZyUn1chYgM=
+    rb-publicKey: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuEKgbxzc1UAqulCdsBDpBNHv7sxPfq5WoAqMhZr61ykumXgHBXwnaxOTXcrU7Qg27WZDXurN98ExvHOdc8q/HVSyc/wtVYNLWN0H0N8W0CEaK1UAINSyWQSXgupSeW7iAuC7I/5DZxnB2TqyKKUbZAIbXjxqN2mv5GqreoEKWVBaqrJCYJVX+RJlpU5WFdvU2SHDTX9Wgr8lWgFwcme6mh9ZIxAEy4agdCa4OW1u7v4YCy4xzRiikMXJKMi70rx+qf2dg5EOquL2CAhs0MZ8KRdr6FU6a6mwfEULgTqMSYEg/flGxdN6QU+cOix5OysnXhKL+bhxh+W/SXELZAK6FwIDAQAB
+
+microgsm:
+  hostBase: ${MICRO_GSM_HOST_BASE:https://staging-gsm-api.opes.com.vn}
+  hostBaseOld: ${MICRO_GSM_HOST_BASE_OLD:https://staging-gsm-api.opes.com.vn}
+
+graylog:
+  enabled: true

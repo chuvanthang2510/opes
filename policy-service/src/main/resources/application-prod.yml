@@ -1,0 +1,126 @@
+server:
+  port: 8266
+  error:
+    include-stacktrace: never
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css, application/javascript, application/json
+
+opes:
+  shub:
+    endpoint:
+      http: https://shub.opes.com.vn
+  jobs:
+    enabled: true
+  instance:
+    captureAllLog: false
+    hostname: https://policies-service.opes.com.vn
+    swagger:
+      pattern: /(api|mgr|uti|osy)/.*
+  url: https://url.opes.com.vn
+  kafka:
+    consumerEnabled: true
+    producerEnabled: true
+    producer:
+      policy-sync-up: ${KAFKA_PRODUCER_POLICY_SYNC_UP_TOPIC:policy_sync_issued}
+
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: ${ORACLE_DB_URL:jdbc:oracle:thin:@10.0.10.148:1521:stagingopes}
+    username: ${ORACLE_DB_USERNAME:c##dbpolicies}
+    password: ${ORACLE_DB_PASSWORD:J1va18}
+    hikari:
+      auto-commit: false
+  jpa:
+    database-platform: org.hibernate.dialect.Oracle12cDialect
+    database: ORACLE
+    show-sql: false
+    default_entity_mode: dynamic-map
+    properties:
+      hibernate:
+        default_entity_mode: dynamic-map
+        generate_statistics: false
+        id:
+          new_generator_mappings: true
+        connection:
+          provider_disables_autocommit: true
+        cache:
+          use_second_level_cache: false
+          use_query_cache: false
+        temp:
+          use_jdbc_metadata_defaults: false
+  redis:
+  rabbitmq:
+    channelCacheSize: 10
+    concurrentConsumers: 4
+    maxConcurrentConsumers: 8
+    listener:
+      type: simple
+
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS}
+    security:
+      protocol: ${SPRING_KAFKA_SECURITY_PROTOCOL}
+    ssl:
+      trust-store-location: ${SPRING_KAFKA_SSL_TRUST_STORE_LOCATION}
+      trust-store-password: ${SPRING_KAFKA_SSL_TRUST_STORE_PASSWORD}
+      key-store-location: ${SPRING_KAFKA_SSL_KEY_STORE_LOCATION}
+      key-store-password: ${SPRING_KAFKA_SSL_KEY_STORE_PASSWORD}
+
+sentry:
+  dsn: https://c42940a11a244625b7dd2585db7ee576@sentry.opes.com.vn/5
+  enable-tracing: true
+
+jobs:
+  cron:
+    daytime-scanning: 0 0/10 6-22 * * *
+
+coinsurance:
+  mic:
+    auth:
+      username: opes
+      password: 0K57NNEtOzVMYnS
+      clientId: api_th_client
+      clientSecret: tb50kaVRQF5eqGqJd44D0JMA0tq5o68X
+    url: https://api-external.mic.vn
+  pjico:
+    url: https://pgi-gateway.pjico.com.vn:4430/agencyIssue.asmx
+    baseUrl: https://pgi-gateway.pjico.com.vn:4430
+    partnerId: OPES
+    encrypt:
+      key: Opes2023!
+      salt: pjico@)!^
+    sig:
+      modulusElem: 9XYWIq1gln0X9cGrsfmz5ebvjSdJTWlH8qUTsOLNCV3AwMEJdXXF+Q0KTSQrveoyC+BCuLeJ4DqnrXIj5Tdf7NYkITgd0QB2CS4u0BjdpxWhWX+yMPgVrK+M1n8fLUKOAgdNybIL1bRU8UgExcdZogOWvsJoMtMr6XV9fHf+mJU=
+      dElem: LjjHYE5PsubpfSC0KTaBNtiu4WC1f/tETh/hvlxnCc16v5FaK6E633QiLXaTOhcAx5W6WrhNIUlKS/IDamVsDXm4prO/qH56JkfdzcGEjjb16N+gQTPNdQr5mXxRs+GP+eXnje4tW/Hr+6cjnxgGal/CD7h3Lu5t0Ut+23uQgt0=
+    action:
+      voluntaryMotoPolicyAction: http://tempuri.org/VoluntaryMotoPolicy
+      compulsoryAutoMobilePolicyAction: http://tempuri.org/CompulsoryAutoMobilePolicy
+    auth:
+      username: OPES
+      password: Opes2023!
+
+renewal:
+  bonus_malus:
+    endpoint: ${RENEWAL_BONUS_MALUS_ENDPOINT:https://staging-service-data.opes.com.vn}
+  support:
+    email: ${RENEWAL_SUPPORT_EMAIL:nhat.phan@opes.com.vn}
+
+vpbank:
+  key:
+    rb-privateKey: ${VPBANK-RB-PRIVATE-KEY:MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC2JvpnzpxlGsvYzV9Xd1fgpCt9zYfTkKJZsLxAJdWB/vM66B12LoWE6C/FTUCbTX88AAk2QeyxplRA6g5TTXm42gV9pjkU3cO/5D5rJwpL4OGIUXRV/xEbQcXcAJjBtP3BpX7nOqlFL3TSkNF4f8KoD7LMH8TnKtBhg3gwQGvqUBFnxYO6YoCbQV/dqoQ5kFQuIYeeTxjlGCJP2ayo72CyqvlZMaFM/mrrGKI4iGVfCq8HZNFoFRuGehzn6KW5+A+Hwdk1bH8BM43p2sQFuqc7uAJnxn8vFznWMvLDQnovLKPnsUoJLTrkeKEUXPM4gWtNki6QXX5Oe2Kf4zlQcv4hAgMBAAECggEAJ84Nw3iNibSY3khG8PS2AfOuQ2ASMgP1znbGNJhv92fw3CsUIRrad6hLpCiVGTsOtlxlpvMyF8I6wDLFraONGX2fXI1iBPLPT5Q/pafS4rECaAkwzIggQ14UsFZ7Cz2ThGk3ea1Ch0lvFIKsG9KDhblkf6HjpAahoeWacqTpUDsPThrSZiwiaoSAmxy/bI+X4gUrN/zNROCX+munrSdqT8wqfp06o4bSPRUnyc6O3DRaMkJPPI30lXSYdz5Rq9e08dPZ2VDnrP8a/aMC4LjRF1OHM//w+AwsFGa8GADK9My91Xc4HX33ySvwAojn3yxeyY9qqJh9FM2P/TeVHBHFyQKBgQDF8t7yf8jfysV181misH7MmRXcrCHAGk7N94QBL75oc2fKj8yXe+79WfSDv2+TXCbZXSOWp8s/RjtGB3pWmRlThPzF0ex5OwTM1IARaD1vSzfEKueu7RoPqWVMrbQDUhm8yyk+ExSq3daPiCKIaw3hCcWWEL3/xZzEMNvwTR2+nQKBgQDrki2RTzf01YtPn44xPpUFUILUIvwtLGM6kZh1d4Jmobp+oVvvcjTDvHatlS6CSsMv82i3SAL7jVRDpC+xl1ccJu9f0fSa2vLYfJe0oYQ6m/eGIaTRYlTk4WHTVMGiA0B0lMk6LtAC07hvpwG8ja+jJf0WVwIE83vaYdgdl2VEVQKBgGAmFUbi7NZPLtSZDGvqoNyOa0ER1x7xaF/BHzxYTXt8uuh4Kp9WEoK7I/qujOqd8zzXccbm3+FvIrFkRnczzEp2KTWJPvyvvygi+8X4xQZ/GapOUNT11BfRZyP0p6CJS3kZkYHWUM6iDGsRa/ypS0eIsJGwtik7emcNeHdjbdQ9AoGBAM8LlpNNni/JdH0SDobHq3CVV7ed3CjUB47Vorszw9/yq5hauBQXO7sBrQlZwhvwG+fMNzBH0Z9Ik1Q0PVsIWh67Nc7xGNz2LVULBMdU4oQkywQQE+2YUGculK2Ko/mChCczEj3aIScq8MLpdURE/6cUX4JADN1PJ39EWg+AHhhVAoGAFYGP4uth7I7UXC58PkfHLx6RuweVI0oJHSWQG+zqzs9qnGsp/SJs1DKTieQ5Zp739v/ZoLQlJHZ9ewQ9aDG4tT7mgMBwlbniMsCbqfFYBHvFGY/tMNSmiLeYiXDFUIBbp+xpD/MFs2oEYbQAaYoILoXuHu4ICou2buZRPo/tRpU=}
+    rb-publicKey: ${VPBANK-RB-PUBLIC-KEY:MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtib6Z86cZRrL2M1fV3dX4KQrfc2H05CiWbC8QCXVgf7zOugddi6FhOgvxU1Am01/PAAJNkHssaZUQOoOU015uNoFfaY5FN3Dv+Q+aycKS+DhiFF0Vf8RG0HF3ACYwbT9waV+5zqpRS900pDReH/CqA+yzB/E5yrQYYN4MEBr6lARZ8WDumKAm0Ff3aqEOZBULiGHnk8Y5RgiT9msqO9gsqr5WTGhTP5q6xiiOIhlXwqvB2TRaBUbhnoc5+ilufgPh8HZNWx/ATON6drEBbqnO7gCZ8Z/Lxc51jLyw0J6Lyyj57FKCS065HihFFzzOIFrTZIukF1+Tntin+M5UHL+IQIDAQAB}
+
+microgsm:
+  hostBase: ${MICRO_GSM_HOST_BASE:https://gsm-api.opes.com.vn}
+  hostBaseOld: ${MICRO_GSM_HOST_BASE_OLD:https://old-gsm-api.opes.com.vn}
+
+invoice:
+  pilot: false
+  domain: https://invoices-service-v2.opes.com.vn
+  vnptv2:
+    pattern: 1/001
+
+graylog:
+  enabled: false

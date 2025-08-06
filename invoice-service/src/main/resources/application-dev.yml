@@ -1,0 +1,77 @@
+server:
+  port: 8261
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css, application/javascript, application/json
+
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: ${POSTGRE_DB_URL:jdbc:postgresql://10.0.10.40:32008/postgres}
+    username: ${POSTGRE_DB_USERNAME:postgres}
+    password: ${POSTGRE_DB_PASSWORD:DatabaseOPES}
+    hikari:
+      auto-commit: false
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    database: postgresql
+    show-sql: true
+    properties:
+      hibernate:
+        default_schema: ${POSTGRE_DB_SCHEMA:invoices}
+        default_entity_mode: dynamic-map
+        generate_statistics: false
+        id:
+          new_generator_mappings: true
+        connection:
+          provider_disables_autocommit: true
+        cache:
+          use_second_level_cache: false
+          use_query_cache: false
+        temp:
+          use_jdbc_metadata_defaults: false
+        jdbc:
+          time_zone: GMT+7
+  redis:
+    host: ${SPRING_REDIS_HOST:localhost}
+    port: ${SPRING_REDIS_PORT:6379}
+    #password: use ${SPRING_REDIS_PASSWORD}
+  rabbitmq:
+    addresses: 10.0.10.51:5672
+    virtual-host: opes.dev
+    username: admin
+    password: RabbirDR20#$
+    channelCacheSize: 10
+    concurrentConsumers: 4
+    maxConcurrentConsumers: 8
+    listener:
+      type: simple
+    binding:
+      - exchangeName: opes.policy.topic
+        type: topic
+        queueName: opes.invoice.auto.export
+        routingKey: "*.invoice.auto.export"
+
+invoices:
+  pilot: false
+
+
+teams:
+  invoice:
+    error-webhook-url: https://opes123.webhook.office.com/webhookb2/8384abe0-2efe-4c5d-8525-a60d781c5083@b289f0f4-1a65-426c-865d-4f7f33ecbf64/IncomingWebhook/16361969d85748039fea60c2b5f22f19/152d170f-7800-44a7-8c83-7f277cf6d6cf
+    info-webhook-url: https://opes123.webhook.office.com/webhookb2/8384abe0-2efe-4c5d-8525-a60d781c5083@b289f0f4-1a65-426c-865d-4f7f33ecbf64/IncomingWebhook/0e2d9e29d17f4c809dec761e62b26816/152d170f-7800-44a7-8c83-7f277cf6d6cf
+    info-no-email-url: https://opes123.webhook.office.com/webhookb2/8384abe0-2efe-4c5d-8525-a60d781c5083@b289f0f4-1a65-426c-865d-4f7f33ecbf64/IncomingWebhook/0346e7ad416b405586ec35664b469d51/152d170f-7800-44a7-8c83-7f277cf6d6cf
+
+
+jobs:
+  cron:
+    db-trigger-waiting: 0 0/2 * * * *
+    db-trigger-waiting-process: 0/30 * * * * *
+    db-prod-summary: 0 0 3 * * *
+    #    db-prod-summary: 10 * * * * *
+    db-prod-summary-cache: 0 45 2 * * *
+  #    db-prod-summary-cache: 05 * * * * *
+  config:
+    start-time-disable-all-job: 2023-01-01 00:00:00
+    end-time-disable-all-job: 2023-01-01 20:00:00

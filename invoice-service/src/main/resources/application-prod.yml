@@ -1,0 +1,93 @@
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: ${POSTGRE_DB_URL:jdbc:postgresql://10.0.10.40:32008/postgres}
+    username: ${POSTGRE_DB_USERNAME:postgres}
+    password: ${POSTGRE_DB_PASSWORD:DatabaseOPES}
+    hikari:
+      auto-commit: false
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    database: postgresql
+    show-sql: true
+    properties:
+      hibernate:
+        default_schema: ${POSTGRE_DB_SCHEMA:invoices}
+        default_entity_mode: dynamic-map
+        generate_statistics: false
+        id:
+          new_generator_mappings: true
+        connection:
+          provider_disables_autocommit: true
+        cache:
+          use_second_level_cache: false
+          use_query_cache: false
+        temp:
+          use_jdbc_metadata_defaults: false
+        jdbc:
+          time_zone: GMT+7
+  redis:
+    host: {SPRING_REDIS_HOST:localhost}
+    port: {SPRING_REDIS_PORT:6379}
+  rabbitmq:
+    addresses: 10.0.10.51:5672
+    virtual-host: opes.staging
+    username: admin
+    password: RabbirDR20#$
+    channelCacheSize: 10
+    concurrentConsumers: 4
+    maxConcurrentConsumers: 8
+    listener:
+      type: simple
+    binding:
+      - exchangeName: opes.policy.topic
+        type: topic
+        queueName: opes.invoice.auto.export
+        routingKey: "*.invoice.auto.export"
+
+opes:
+  instance:
+    hostname: https://invoices-service.opes.com.vn/
+    swagger:
+      pattern: /(api|mgr|uti)/.*
+  doc:
+    engine:
+      certHostBase: https://url.opes.com.vn
+      makerDocEndPoint: https://docs-service.opes.com.vn/doc/engine/make
+
+sentry:
+  dsn: https://59c337971cfc4bd6a2d31b98add3a304@sentry.opes.com.vn/15
+  enable-tracing: true
+  traces-sample-rate: 0.3
+
+
+invoices:
+  pilot: false
+
+teams:
+  invoice:
+    error-webhook-url: https://opes123.webhook.office.com/webhookb2/8384abe0-2efe-4c5d-8525-a60d781c5083@b289f0f4-1a65-426c-865d-4f7f33ecbf64/IncomingWebhook/e1820aaa6ed54842996448e88542d781/152d170f-7800-44a7-8c83-7f277cf6d6cf
+    info-webhook-url: https://opes123.webhook.office.com/webhookb2/8384abe0-2efe-4c5d-8525-a60d781c5083@b289f0f4-1a65-426c-865d-4f7f33ecbf64/IncomingWebhook/aedff668ce7c4092885caeeb9d7e8e5a/152d170f-7800-44a7-8c83-7f277cf6d6cf
+    info-no-email-url: https://opes123.webhook.office.com/webhookb2/8384abe0-2efe-4c5d-8525-a60d781c5083@b289f0f4-1a65-426c-865d-4f7f33ecbf64/IncomingWebhook/5b5d8be7489344188b92b2c9eafac420/152d170f-7800-44a7-8c83-7f277cf6d6cf
+
+
+services:
+  policy:
+    host: https://policies-service.opes.com.vn
+  customer:
+    host: https://apimobile.opes.com.vn
+  odin:
+    host: https://internal-u-odin.opes.vn
+  invoice_v1:
+    host: ${SERVICES_INVOICES_V1_HOST:https://invoices-service.opes.com.vn}
+
+jobs:
+  cron:
+    db-trigger-waiting: 0 0/10 20-23 * * *
+    db-trigger-waiting-process: 0/30 * * * * *
+    db-prod-summary: 0 0 3 * * *
+    db-prod-summary-cache: 0 45 2 * * *
+  config:
+    start-time-disable-all-job: 2023-01-01 00:00:00
+    end-time-disable-all-job: 2023-01-01 20:00:00

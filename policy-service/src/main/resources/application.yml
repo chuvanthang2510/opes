@@ -1,0 +1,209 @@
+management:
+  endpoints:
+    web:
+      base-path: /management
+      exposure:
+        include: ["configprops", "env", "health", "info", "threaddump", "logfile" ]
+  endpoint:
+    health:
+      show-details: when_authorized
+  info:
+    git:
+      mode: full
+  health:
+    mail:
+      enabled: false # When using the MailService, configure an SMTP server and set this to true
+  metrics:
+    enabled: false # http://micrometer.io/ is disabled by default, as we use http://metrics.dropwizard.io/ instead
+
+spring:
+  application:
+    name: policies-service
+    version: 1.9.176
+  profiles:
+    active: dev
+  lifecycle:
+    timeout-per-shutdown-phase: 1m
+  jackson:
+    serialization:
+      WRITE_DATES_AS_TIMESTAMPS: false
+    parser:
+      STRICT_DUPLICATE_DETECTION: true
+  jpa:
+    open-in-view: false
+    database-platform: org.hibernate.dialect.Oracle10gDialect
+    hibernate:
+      ddl-auto: none
+      naming:
+        physical-strategy: org.springframework.boot.orm.jpa.hibernate.SpringPhysicalNamingStrategy
+        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: GMT+7
+  servlet:
+    multipart:
+      max-file-size: 40MB
+      max-request-size: 40MB
+
+server:
+  shutdown: graceful
+  servlet:
+    session:
+      cookie:
+        http-only: true
+
+opes:
+  storage:
+    source: OWNCLOUD_SX
+  odin:
+    host: https://staging-internal-u-odin.opes.vn/api
+    opesd2cpa: /opes/policy/pa
+    mafcpa: /opes/policy/mafc
+    mafccore: ${OPES_ODIN_MAFCCORE:true}
+  instance:
+    heartbeat: true
+    kubepodname: ${POD_NAME:undefined}
+    kubepodip: ${POD_IP:undefined}
+    hostname:
+    swagger:
+      pattern: /(api|mgr|uti|osy)/.*
+  # duplicated this param => check with storage-client-services
+  url: https://staging-url.opes.com.vn
+  kafka:
+    consumerEnabled: true
+    producerEnabled: true
+    consumer:
+      topic-export-invoice-finish: invoice_export_finish
+      topic-export-invoice-error: invoice_export_error
+  legacies:
+    policies:
+      - name: vpbsme-detail
+        opesResponseDto: false
+        paramName: polNo
+        detailByPolNo: ${POLICY_SME_DETAIL_BY_POL_NO:https://staging-vpbsme.opes.com.vn/api/api/policy-crl}
+config:
+  cron:
+    job-immediately-cache: ${JOB_IMMEDIATELY_CACHE:0/10 * * * * *}
+
+
+payments:
+  hostBase: ${PAYMENTS_HOST_BASE:https://staging-payment-service.opes.com.vn}
+  releaseVaccWaitingPaymentApi: ${PAYMENTS_RELEASE_VACC_WAITING_PAYMENT_API:/mgr/payments/release/vacc-waiting-payment/policies-service/}
+  releaseVaccCompletePaymentApi: ${PAYMENTS_RELEASE_VACC_COMPLETE_PAYMENT_API:/mgr/payments/release/vacc-complete-payment/policies-service/}
+  nextPaymentApi: ${PAYMENTS_NEXT_PAYMENT_API:/mgr/payments/next-payment/policies-service/}
+  setPaymentPolNoApi: ${PAYMENTS_SET_PAYMENT_POL_NO_API:/mgr/payments/set-payment-pol-no/policies-service/}
+  increaseVirtualAccExp: ${PAYMENTS_INCREASE_VIRTUAL_ACC_EXP_API:/mgr/payments/increase-time/policies-service/}
+
+products:
+  hostBase: ${PRODUCTS_HOST_BASE:https://staging-product-service.opes.com.vn}
+  orderCarPremium: ${ORDER_CAR_PREMIUM:/api/product/order/cars/premium}
+
+invoices:
+  hostBase: ${INVOICES_HOST_BASE:https://staging-invoices-service-v2.opes.com.vn}
+  invoiceChecking: ${INVOICES_INVOICE_CHECKING:/api/invoice/checking}
+  invoiceFind: ${INVOICES_INVOICE_CHECKING:/api/invoice/find}
+
+saleplatform:
+  hostBase: ${SALE_PLATFORM_HOST_BASE:https://staging-saleplatform.opes.vn}
+
+claims:
+  hostBase: ${CLAIMS_HOST_BASE:https://staging-claim-service.opes.com.vn}
+  checkPolClaim: ${CLAIMS_CHECK_POL_CLAIMS:/api/claim/v2/abbreviation}
+#certs:
+#  certHostBase: ${CERT_SHORT_BASE_URL:https://staging-url.opes.com.vn}
+#  makerCertEndPoint: ${MAKER_CERT_END_POINT:https://staging-docs-service.opes.com.vn/doc/engine/make}
+#  makerCertEndPoint: ${MAKER_CERT_END_POINT:http://localhost:8094/api/docs/make}
+
+#alert:
+#  emailService:
+#    endpoint: ${ALERT_EMAILSERVICE_ENDPOINT:http://staging-alert.opes.vn}
+
+api:
+  flightData:
+    endpoint: ${FLIGHT_DATA_ENDPOINT:https://staging-flight-data.opes.com.vn}
+
+caches:
+  prefixName: ${CACHES_PREFIX_NAME:policies-services}
+  prefixVersion: ${CACHES_PREFIX_VERSION:v203.}
+
+#authenz:
+#  endpoint: http://10.0.10.23:8689/api/b2b/login
+
+
+
+callback:
+  fecredit:
+    endpoint: https://api-uat.fecredit.com.vn/insurance_partner_data_exchange/callback/api
+
+# ===================================================================
+# OPES - Fies storage
+# ===================================================================
+#opesfile:
+#  secret: M3pfdDMlY3ljQDZecyhvemQwcCZhOTZubXNmJmZ2Z3UjMEAhZy1hLUBuQCkhYjlhY3oxMjMzNDU2Njc3ODg5OVNFQ1JFVCMK
+#  vendor: drt
+#  downloadendpoint: https://staging-n-file.opes.com.vn/of/d
+#  uploadendpoint: https://staging-storage-api.opes.com.vn
+
+
+microseabank:
+  hostBase: ${MICRO_SEABANK_HOST_BASE:https://staging-sea-api-internal.opes.com.vn}
+
+jobs:
+  cron:
+    daytime-scanning: 0 0/2 6-22 * * *
+
+coinsurance:
+  mic:
+    auth:
+      username: opes
+      password: 0K57NNEtOzVMYnS
+      clientId: api_th_client
+      clientSecret: j0CV0BiYtvzl7lLYFxVAHkSaP2t2Nzhm
+    url: https://api-sandbox-external.mic.vn
+  pjico:
+    url: https://uat-pgi-gateway.pjico.com.vn:4432/agencyIssue.asmx
+    baseUrl: https://uat-pgi-gateway.pjico.com.vn:4432
+    partnerId: OPES
+    encrypt:
+      key: pjico@2020
+      salt: pjico@)!^
+    sig:
+      modulusElem: xv4m+5yT9g6p0fP86eojIOekOPwhtwnR9iYJH9hvI4qRAfvl0dv8G4peSeBHct/RwFoIjnOHMbR+8rkBPpPsTbq0/k6nDBKch2oOwJ1vs94Rg5hAzncKSkYos+Fs6SbNEwUWYFlzq6uA2YBsDb/PwT9ocRVNr6H88pbfMlP2Y9E=
+      dElem: AL4+vYZQbCUSX8kaOvJnpq4OyDKy2ojkGpf6RT7s7VRNZdU/vrikWKL75qk6gxSQZzg+229VhCtBJR1pQodRZNg71hwthVq4s5zcZRH3AORboQDjMNbd9Xi2/i6jB3GBJR/tm/3vyVYJ/EKxlTnv4qqYchMe7FxWh3GuE8gMOzE=
+    action:
+      voluntaryMotoPolicyAction: http://tempuri.org/VoluntaryMotoPolicy
+      compulsoryAutoMobilePolicyAction: http://tempuri.org/CompulsoryAutoMobilePolicy
+    auth:
+      username: OPES
+      password: pjico@2020
+
+renewal:
+  bonus_malus:
+    endpoint: ${RENEWAL_BONUS_MALUS_ENDPOINT:https://staging-service-data.opes.com.vn}
+    token: opes@123
+  support:
+    email: ${RENEWAL_SUPPORT_EMAIL:nhat.phan@opes.com.vn}
+
+invoice:
+  pilot: true
+  domain: https://staging-invoices-service-v2.opes.com.vn
+  vnptv2:
+    pattern: 1/001
+
+begroup:
+  foodcare:
+    domain: https://staging-food-care.opes.com.vn
+    synchronizable: false
+  delivery:
+    domain: https://staging-be-delivery-api.opes.com.vn
+    synchronizable: true
+
+cake:
+  coi:
+    progCode: PROG_CAKE_CFE
+    endorsement:
+      template: CAKE/certs/CAKE_SDBS_V4.3.html
+    job:
+      scanDate: 0 0/1 * * * *
+      scanTask: 0/1 * * * * *
